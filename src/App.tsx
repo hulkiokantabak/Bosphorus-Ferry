@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { useGame } from './hooks/useGame';
 import MainMenu from './components/MainMenu';
 import GameScreen from './components/GameScreen';
@@ -10,6 +11,7 @@ import SummaryScreen from './components/SummaryScreen';
 import WhatIfViewer from './components/WhatIfViewer';
 
 function App() {
+  const [returningFromIntro, setReturningFromIntro] = useState(false);
   const {
     screen,
     gameState,
@@ -17,6 +19,7 @@ function App() {
     transitionEpisode,
     ending,
     handleIntroComplete,
+    showIntro,
     handleBriefingComplete,
     startNewGame,
     continueGame,
@@ -32,8 +35,13 @@ function App() {
     startFromChapter,
   } = useGame();
 
+  const closeIntro = useCallback(() => {
+    setReturningFromIntro(true);
+    handleIntroComplete();
+  }, [handleIntroComplete]);
+
   if (screen === 'intro') {
-    return <IntroScreen onComplete={handleIntroComplete} />;
+    return <IntroScreen onComplete={closeIntro} />;
   }
 
   if (screen === 'briefing') {
@@ -47,6 +55,9 @@ function App() {
         onContinue={continueGame}
         onJournal={handleJournal}
         onChapterSelect={startFromChapter}
+        onWatchIntro={showIntro}
+        returnFocus={returningFromIntro}
+        onFocusReturned={() => setReturningFromIntro(false)}
       />
     );
   }
@@ -112,6 +123,7 @@ function App() {
       onContinue={continueGame}
       onJournal={handleJournal}
       onChapterSelect={startFromChapter}
+      onWatchIntro={showIntro}
     />
   );
 }

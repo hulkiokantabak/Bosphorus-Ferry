@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../utils/motion';
 
 interface IntroScreenProps {
@@ -13,6 +13,8 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
   const [phase, setPhase] = useState<'dark' | 'creator' | 'title' | 'tagline' | 'fade'>(
     reduceMotion ? 'tagline' : 'dark'
   );
+  const skipButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => { skipButton.current?.focus(); }, []);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -29,27 +31,17 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
     return () => timers.forEach(clearTimeout);
   }, [onComplete, reduceMotion]);
 
-  const skip = useCallback(() => {
-    onComplete();
-  }, [onComplete]);
-
   return (
     <div
-      className="fixed inset-0 flex flex-col items-center z-50 cursor-pointer select-none"
+      className="fixed inset-0 flex flex-col items-center z-50 select-none"
       style={{
         backgroundColor: 'var(--bg-primary)',
-        transition: 'opacity 1s ease-in-out',
-        opacity: phase === 'fade' ? 0 : 1,
       }}
-      onClick={skip}
       onKeyDown={(e) => {
-        if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') skip();
+        if (e.key === 'Escape') onComplete();
       }}
-      tabIndex={0}
-      role="button"
-      aria-label="Click to skip intro"
     >
-      <div className="flex-1 flex items-center">
+      <div className="flex-1 flex items-center" style={{ transition: 'opacity 1s ease-in-out', opacity: phase === 'fade' ? 0 : 1 }}>
       <div className="text-center px-6">
 
         {/* Creator credit — stays visible once shown */}
@@ -112,22 +104,9 @@ export default function IntroScreen({ onComplete }: IntroScreenProps) {
           </>
         )}
 
-        {/* Skip hint */}
-        {phase !== 'fade' && phase !== 'dark' && (
-          <p
-            className="fixed bottom-8 left-0 right-0 text-center text-xs slow-fade"
-            style={{
-              fontFamily: "'Inter', sans-serif",
-              color: 'var(--text-secondary)',
-              opacity: 0,
-              animationDelay: '0.2s',
-            }}
-          >
-            Click anywhere to skip
-          </p>
-        )}
       </div>
       </div>
+      <button ref={skipButton} onClick={onComplete} className="min-h-11 px-4 my-4 text-sm underline underline-offset-4" style={{color:'var(--text-primary)'}}>Skip intro</button>
     </div>
   );
 }

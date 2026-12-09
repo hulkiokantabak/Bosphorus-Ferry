@@ -35,7 +35,7 @@ const allScenes = [
 registerScenes(allScenes);
 
 export function useGame() {
-  const [screen, setScreen] = useState<GameScreen>('intro');
+  const [screen, setScreen] = useState<GameScreen>('menu');
   const [gameState, setGameState] = useState<GameState>(createInitialState());
   const [transitionEpisode, setTransitionEpisode] = useState<number>(1);
   const [ending, setEnding] = useState<EndingType | null>(null);
@@ -47,6 +47,10 @@ export function useGame() {
 
   const handleIntroComplete = useCallback(() => {
     setScreen('menu');
+  }, []);
+
+  const showIntro = useCallback(() => {
+    setScreen('intro');
   }, []);
 
   const startNewGame = useCallback(() => {
@@ -282,6 +286,7 @@ export function useGame() {
     transitionEpisode,
     ending,
     handleIntroComplete,
+    showIntro,
     handleBriefingComplete,
     startNewGame,
     continueGame,

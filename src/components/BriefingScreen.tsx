@@ -84,7 +84,7 @@ export default function BriefingScreen({ onContinue }: BriefingScreenProps) {
         <div className="text-center">
           <button
             onClick={onContinue}
-            className="px-10 py-3 text-sm uppercase tracking-widest border transition-all duration-300"
+            className="min-h-11 px-10 py-3 text-sm uppercase tracking-widest border transition-all duration-300"
             style={{
               fontFamily: "'Inter', sans-serif",
               backgroundColor: 'transparent',

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { hasSave, hasCompletedGame, getSavePreview } from '../engine/stateManager';
 
 interface MainMenuProps {
@@ -6,14 +6,24 @@ interface MainMenuProps {
   onContinue: () => void;
   onJournal: () => void;
   onChapterSelect?: (episode: 1 | 2 | 3) => void;
+  onWatchIntro: () => void;
+  returnFocus?: boolean;
+  onFocusReturned?: () => void;
 }
 
-export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSelect }: MainMenuProps) {
+export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSelect, onWatchIntro, returnFocus, onFocusReturned }: MainMenuProps) {
   const savedExists = hasSave();
   const hasCompleted = hasCompletedGame();
   const savePreview = savedExists ? getSavePreview() : null;
   const episodeNames: Record<number, string> = { 1: 'Arnavutköy', 2: 'Kadıköy', 3: 'Büyükada' };
   const [showChapters, setShowChapters] = useState(false);
+  const introButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (returnFocus) {
+      introButton.current?.focus();
+      onFocusReturned?.();
+    }
+  }, [returnFocus, onFocusReturned]);
 
   const secondaryButtonStyle = {
     fontFamily: "'Inter', sans-serif" as const,
@@ -35,11 +45,11 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
   };
 
   return (
-    <div
-      className="fixed inset-0 flex flex-col items-center justify-center"
+    <main
+      className="min-h-full flex flex-col items-center py-8"
       style={{ backgroundColor: 'var(--bg-primary)' }}
     >
-      <div className="text-center max-w-lg px-6">
+      <div className="text-center max-w-lg w-full px-4 my-auto">
         {/* Title */}
         <p
           className="text-xs mb-4 tracking-widest"
@@ -63,7 +73,7 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
         </p>
 
         <h1
-          className="text-5xl md:text-6xl font-bold mb-3"
+          className="text-4xl sm:text-5xl md:text-6xl font-bold mb-3"
           style={{
             fontFamily: "'Lora', Georgia, serif",
             color: 'var(--text-primary)',
@@ -78,7 +88,7 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
         />
 
         <p
-          className="text-base italic mb-12"
+          className="text-base italic mb-4"
           style={{
             fontFamily: "'Lora', Georgia, serif",
             color: 'var(--text-secondary)',
@@ -87,13 +97,16 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
         >
           Your sister didn't drown.
         </p>
+        <p className="text-sm mb-6" style={{ color: 'var(--text-secondary)' }}>
+          Cross the Bosphorus, meet the passengers and make choices that shape a three-episode story.
+        </p>
 
         {/* Menu buttons */}
         <div className="space-y-4 flex flex-col items-center">
           {savedExists && (
             <button
               onClick={onContinue}
-              className="w-64 px-8 py-3 text-sm uppercase tracking-widest border transition-all duration-300 text-center"
+              className="w-64 min-h-11 px-8 py-3 text-sm uppercase tracking-widest border transition-all duration-300 text-center"
               style={{
                 fontFamily: "'Inter', sans-serif",
                 backgroundColor: 'transparent',
@@ -127,8 +140,10 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
           )}
 
           <button
-            onClick={onNewGame}
-            className="w-64 px-8 py-3 text-sm uppercase tracking-widest border transition-all duration-300 text-center"
+            onClick={() => {
+              if (!savedExists || window.confirm('Start a new game and replace your saved story?')) onNewGame();
+            }}
+            className="w-64 min-h-11 px-8 py-3 text-sm uppercase tracking-widest border transition-all duration-300 text-center"
             style={secondaryButtonStyle}
             onMouseEnter={hoverIn}
             onMouseLeave={hoverOut}
@@ -139,7 +154,7 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
           {savedExists && (
             <button
               onClick={onJournal}
-              className="w-64 px-8 py-3 text-sm uppercase tracking-widest border transition-all duration-300 text-center"
+              className="w-64 min-h-11 px-8 py-3 text-sm uppercase tracking-widest border transition-all duration-300 text-center"
               style={secondaryButtonStyle}
               onMouseEnter={hoverIn}
               onMouseLeave={hoverOut}
@@ -151,7 +166,7 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
           {hasCompleted && onChapterSelect && !showChapters && (
             <button
               onClick={() => setShowChapters(true)}
-              className="w-64 px-8 py-3 text-sm uppercase tracking-widest border transition-all duration-300 text-center"
+              className="w-64 min-h-11 px-8 py-3 text-sm uppercase tracking-widest border transition-all duration-300 text-center"
               style={secondaryButtonStyle}
               onMouseEnter={hoverIn}
               onMouseLeave={hoverOut}
@@ -178,8 +193,10 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
               ] as const).map(([ep, label]) => (
                 <button
                   key={ep}
-                  onClick={() => onChapterSelect(ep)}
-                  className="w-64 px-8 py-2 text-xs uppercase tracking-widest border transition-all duration-300 text-center"
+                    onClick={() => {
+                      if (!savedExists || window.confirm('Start this chapter and replace your saved story?')) onChapterSelect(ep);
+                    }}
+                  className="w-64 min-h-11 px-8 py-2 text-xs uppercase tracking-widest border transition-all duration-300 text-center"
                   style={{
                     fontFamily: "'Lora', Georgia, serif",
                     backgroundColor: 'transparent',
@@ -202,7 +219,7 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
               ))}
               <button
                 onClick={() => setShowChapters(false)}
-                className="text-xs mt-1 transition-colors"
+                className="min-h-11 text-xs mt-1 transition-colors"
                 style={{
                   fontFamily: "'Inter', sans-serif",
                   color: 'var(--text-secondary)',
@@ -217,18 +234,15 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
           )}
         </div>
 
-        {/* Footer */}
-        <p
-          className="mt-16 text-xs"
-          style={{
-            fontFamily: "'Inter', sans-serif",
-            color: 'var(--text-secondary)',
-            opacity: 0.4,
-          }}
-        >
-          A choice-driven text adventure
-        </p>
+        <div className="mt-3 flex flex-col items-center" style={{ color: 'var(--text-secondary)' }}>
+          <button ref={introButton} onClick={onWatchIntro} className="min-h-11 px-3 underline underline-offset-4 text-sm">Watch intro</button>
+          <details className="max-w-sm">
+            <summary className="min-h-11 py-2 cursor-pointer text-sm">How to play</summary>
+            <p className="text-sm">Read each scene and choose what to do next. Tap or click the story text to reveal it faster. Use Tab to reach the controls and Enter to activate them.</p>
+            <p className="text-sm mt-2">Choices save progress in this browser. Continue opens your last saved scene. A new game or a chapter restart replaces your current save.</p>
+          </details>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
