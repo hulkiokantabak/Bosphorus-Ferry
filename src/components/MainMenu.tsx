@@ -240,6 +240,10 @@ export default function MainMenu({ onNewGame, onContinue, onJournal, onChapterSe
             <summary className="min-h-11 py-2 cursor-pointer text-sm">How to play</summary>
             <p className="text-sm">Read each scene and choose what to do next. Tap or click the story text to reveal it faster. Use Tab to reach the controls and Enter to activate them.</p>
             <p className="text-sm mt-2">Choices save progress in this browser. Continue opens your last saved scene. A new game or a chapter restart replaces your current save.</p>
+            <footer className="story-links">
+              <a href="https://hulkiokantabak.ai/" rel="noreferrer">More by Hulki Okan Tabak</a>
+              <a href="https://hulkiokantabak.github.io/trace-game/" rel="noreferrer">Trace · a story set in East London</a>
+            </footer>
           </details>
         </div>
       </div>
